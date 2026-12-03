@@ -47,8 +47,22 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "allure-pytest>=2.16.2",
+    "elasticsearch>=8.19.3",
+    "faker>=40.63.0",
+    "jsonschema>=4.26.0",
+    "kafka-python-ng>=2.2.3",
     "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "pytest-httpx>=0.36.2",
+    "pytest-randomly>=5.1.0",
+    "pytest-sugar>=1.1.1",
+    "pytest-xdist>=3.8.0",
+    "redis>=8.2.0",
     "ruff>=0.17.6",
+    "testcontainers>=4.15.0",
 ]
 
 [tool.ruff]
@@ -69,6 +83,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/seed.py" = ["RUF001"]  # Cyrillic demo data (names, descriptions)
+"tests/**" = ["RUF001"]  # Russian Allure titles and test data
 
 [tool.ruff.lint.isort]
 known-first-party = ["elbank"]
@@ -90,3 +105,48 @@ ignore_missing_imports = true
 init_forbid_extra = true
 init_typed = true
 warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+xfail_strict = true
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = [
+    "-ra",                         # итоговая сводка по всем упавшим, пропущенным и xfail тестам
+    "-v",                          # показать подробный вывод тестов (имя, статус)
+    "--strict-markers",            # поиск использования незарегистрированных маркеров (@pytest.mark)
+    "--strict-config",             # поиск ошибок, опечаток или неверных настроек в конфиге
+    "--cov=elbank",                # замерить покрытие кода тестами (pytest-cov)
+    "--cov-report=term-missing",   # посмотреть номера непокрытых тестами строк в консоли
+    "--cov-report=html",           # генерация HTML-отчетов в папку htmlcov/
+    "--cov-branch",                # проверка покрытия ветвлений if/else
+    "--tb=short",                  # короткий и читаемый формат трейсбеков
+    "--color=yes",                 # цветной вывод
+    "--durations=10",              # показать 10 самых медленных тестов в конце прогона
+    "--alluredir=allure-results",  # запись результатов allure
+    "--import-mode=importlib",     # защита от одноименных тестовых файлов на разных уровнях 
+    # "--ff",                      # запуск упавших тестов в первую очередь (failed-first)
+    # "--nf",                      # запуск новых/измененных тестов в первую очередь (new-first)
+    # "-n auto",                   # параллельный запуск тестов на всех ядрах CPU (pytest-xdist)
+    # "-W error",                  # превращает warnings to errors
+    # "--maxfail=3",               # остановить прогон после 3 падений
+]
+markers = [
+    "smoke: быстрые критические проверки работоспособности",
+    "unit: быстрые изолированные юнит-тесты без сети и БД",
+    "integration: тесты взаимодействия модулей, БД и внешних сервисов",
+    "e2e: сквозные сценарии пользователя через интерфейс или API",
+    "slow: долгие тесты, которые можно пропускать на локальном прогоне",
+    "db: тесты, требующие запущенную базу данных или миграции",
+    "api: тесты HTTP-эндпоинтов и контрактов",
+    "auth: тесты авторизации, прав доступа и ролей",
+    "regression: проверки на воспроизведение прошлых багов",
+    "flaky: нестабильные тесты, требующие разбора или ретраев",
+    "kafka: проверка событий",
+    "wiremock: тесты интеграций",
+]
+filterwarnings = [
+    "error",                                        # Превращать все предупреждения в ошибки
+    # "ignore::DeprecationWarning:.*third_party.*",   # Игнорировать устаревания в сторонних библиотеках
+]

@@ -13,14 +13,23 @@ wheels/
 # Tooling caches
 .mypy_cache/
 .ruff_cache/
+.pytest_cache/
 
 # IDE / OS
 .idea/
 .vscode/
 .DS_Store
+.claude/
 
 # Other / misc (local helper, not part of the project; scripts/ itself is tracked)
 scripts/move-docker-data-root.sh
+tests/README.md
 
 # KYC uploads (local runs)
 uploads/
+
+# Allure and reports
+allure-report/
+allure-results/
+htmlcov/
+.coverage

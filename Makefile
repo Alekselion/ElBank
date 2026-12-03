@@ -7,7 +7,7 @@ SERVICE ?=
 
 .DEFAULT_GOAL := help
 
-.PHONY: help up down logs ps build migrate seed reset lint fmt typecheck
+.PHONY: help up down logs ps build migrate seed reset lint fmt typecheck test-cov
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -47,3 +47,6 @@ fmt: ## Format and autofix
 
 typecheck: ## mypy (strict) only
 	uv run mypy
+
+test-cov: ## pytest --cov=src
+	pytest --cov=src
